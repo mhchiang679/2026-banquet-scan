@@ -91,12 +91,14 @@
   var scanRAF = null;
   var TOKEN = '';       // 目前正在查詢的 QR 代碼（可能是自己的，也可能是掃到別人的）
   var OWN_TOKEN = '';   // 目前登入者自己那列的 Token，全程記住，回首頁都直接用它
+  var URL_TOKEN = '';   // 網址 ?id=xxx 帶進來的代碼；只在「下一次成功登入」時使用一次，登出就清掉，避免殘留給下一位登入者
 
   // 從網址 ?id=xxx 帶入的 token（用手機內建相機掃到連結時，一樣可以直接帶入代碼）
   (function readUrlToken() {
     try {
       var params = new URLSearchParams(window.location.search);
-      TOKEN = params.get('id') || '';
+      URL_TOKEN = params.get('id') || '';
+      TOKEN = URL_TOKEN;
     } catch (e) {}
   })();
 
@@ -243,6 +245,9 @@
     apiCall('login', { account: account, password: password }, function (res) {
       if (res.success) {
         OWN_TOKEN = res.ownToken || '';
+        // 新登入者一律從「乾淨狀態」開始：不沿用上一位查詢過的代碼，只可能帶入網址 ?id= 的那一個
+        TOKEN = URL_TOKEN;
+        URL_TOKEN = '';
         saveSession(res.sessionKey, res.name, res.role, res.ownToken);
         goHome(res.sessionKey, res.name, res.role);
       } else {
@@ -255,6 +260,8 @@
     apiCall('logout', { sessionKey: sessionKey }, function () {});
     clearSession();
     OWN_TOKEN = '';
+    TOKEN = '';
+    URL_TOKEN = '';
     renderLogin();
   }
 
@@ -263,6 +270,8 @@
   // 用來查詢、確認別人的領取狀態（確認領取按鈕只有權限＝可確認領取的人，也就是車長，才會出現）。
   function goHome(sessionKey, name, role) {
     stopScanner();
+    // 一般同仁（沒有權限標記）只能看自己的資料，不管 TOKEN 之前是什麼都強制改回自己的
+    if (!isStaffRole(role) && OWN_TOKEN) { TOKEN = OWN_TOKEN; }
     if (TOKEN) {
       lookupAndRender(sessionKey, name, role, !!(OWN_TOKEN && TOKEN === OWN_TOKEN));
       return;
@@ -403,6 +412,8 @@
       if (res.needLogin) {
         clearSession();
         OWN_TOKEN = '';
+        TOKEN = '';
+        URL_TOKEN = '';
         renderLogin('登入已過期，請重新登入');
         return;
       }
