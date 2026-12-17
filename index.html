@@ -63,8 +63,8 @@
 <script>
   // ============================================================
   // 尾牙同仁資訊查詢：同仁登入後查看自己的桌次、房號、上車地點等資訊。
-  // 2026-12 修改：活動不再掃描領取麥當勞餐點，已移除領餐 QR Code 顯示、
-  // 相機掃描、手動輸入代碼查詢他人、確認領取等功能。
+  // 2026-12 修改：麥當勞餐點已取消，已移除領餐 QR Code 顯示、相機掃描、
+  // 手動輸入代碼查詢他人、確認領取，以及餐點內容／應領份數等欄位。
   // 透過 JSONP 呼叫下面設定的 Apps Script 網址來查資料。
   // ============================================================
   var API_STORAGE_KEY = 'qr_api_base';
@@ -93,7 +93,7 @@
   }
 
   // 依「參加行程方式」判斷身分類型：
-  //  full   = 全程參與（遊覽車）            → 姓名、員眷、上車地點、兩天午餐桌次、尾牙桌次、餐點、份數、房號
+  //  full   = 全程參與（遊覽車）            → 姓名、員眷、上車地點、兩天午餐桌次、尾牙桌次、房號
   //  stay   = 只參加尾牙加住宿（自行前往）  → 姓名、尾牙桌次、房號
   //  dinner = 只參加尾牙（自行前往）        → 姓名、尾牙桌次
   function attendeeType(method) {
@@ -248,7 +248,6 @@
 
   function renderPerson(info, sessionKey) {
     var type = attendeeType(info.method);
-    var hasRealToken = String(OWN_TOKEN || '').indexOf('ID_') !== 0;   // ID_ 開頭＝試算表沒有 Token 的人
 
     var html = '<h1>尾牙同仁資訊查詢系統</h1>';
     html += '<span class="badge badge-type">' + typeLabel(type) + '</span>';
@@ -259,10 +258,6 @@
       if (info.busStop) { html += infoRow('遊覽車／上車地點', info.busStop); }
       if (info.lunchTable) { html += infoRow('兩天午餐桌次', info.lunchTable); }
       html += infoRow('尾牙桌次', info.dinnerTable);
-      if (hasRealToken && info.meal) {
-        html += infoRow('餐點內容', info.meal);
-        if (info.qty) { html += infoRow('應領份數', info.qty); }
-      }
       html += infoRow('房號', info.room);
     } else if (type === 'stay') {
       html += infoRow('尾牙桌次', info.dinnerTable);
