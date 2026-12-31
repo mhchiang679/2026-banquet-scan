@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>尾牙及員旅同仁資訊查詢系統</title>
+<title>尾牙及員旅同仁資訊查詢平台</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -175,7 +175,7 @@
 
   function renderLogin(errorMsg) {
     app.innerHTML =
-      '<h1>尾牙及員旅同仁資訊查詢系統</h1>' +
+      '<h1>尾牙及員旅同仁資訊查詢平台</h1>' +
       (errorMsg ? '<div class="msg msg-error">' + errorMsg + '</div>' : '') +
       '<label>帳號（身分證字號）</label>' +
       '<input type="text" id="account" autocomplete="off" autocapitalize="characters">' +
@@ -216,7 +216,7 @@
   function goHome(sessionKey) {
     if (!OWN_TOKEN) {
       app.innerHTML =
-        '<h1>尾牙及員旅同仁資訊查詢系統</h1>' +
+        '<h1>尾牙及員旅同仁資訊查詢平台</h1>' +
         '<div class="msg msg-error">查無您的資料，請聯繫福委協助確認。</div>' +
         '<button class="btn-secondary" id="logoutBtn">登出</button>';
       document.getElementById('logoutBtn').onclick = function () { doLogout(sessionKey); };
@@ -232,7 +232,7 @@
       }
       if (!res.success) {
         app.innerHTML =
-          '<h1>尾牙及員旅同仁資訊查詢系統</h1>' +
+          '<h1>尾牙及員旅同仁資訊查詢平台</h1>' +
           '<div class="msg msg-error">' + res.message + '</div>' +
           '<button class="btn-secondary" id="logoutBtn">登出</button>';
         document.getElementById('logoutBtn').onclick = function () { doLogout(sessionKey); };
@@ -249,7 +249,7 @@
   function renderPerson(info, sessionKey) {
     var type = attendeeType(info.method);
 
-    var html = '<h1>尾牙及員旅同仁資訊查詢系統</h1>';
+    var html = '<h1>尾牙及員旅同仁資訊查詢平台</h1>';
     html += '<span class="badge badge-type">' + typeLabel(type) + '</span>';
 
     html += infoRow('姓名', info.name);
